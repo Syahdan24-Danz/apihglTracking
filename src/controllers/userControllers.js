@@ -1,12 +1,19 @@
 const axios = require("axios");
 const { apiKey, shopifyApiUrl } = require("../../config/apiConfig");
+const { getAccount } = require("../utils/getAccount");
 
-//Dapatkan Orderan dengan mengambil id customer
+getCustomerAccount = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const data = await getAccount(id);
+    res.status(200).json(data);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching users" });
+  }
+};
+
 getOrders = async (req, res) => {
   const { id } = req.params;
-  if (!id)
-    return res.status(400).json({ error: "Customer ID is required" });
-
   const url = `${shopifyApiUrl}customers/${id}/orders.json?status=any&fulfillment_status=any&financial_status=any`;
   try {
     const response = await axios.get(url, {
@@ -38,7 +45,6 @@ getImages = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Error fetching users" });
   }
-
 };
 
-module.exports = { getOrders , getImages};
+module.exports = { getOrders, getImages, getCustomerAccount };
